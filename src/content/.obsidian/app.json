@@ -1,0 +1,7 @@
+{
+  "useMarkdownLinks": true,
+  "readableLineLength": false,
+  "autoPairMarkdown": false,
+  "attachmentFolderPath": ".//asset",
+  "alwaysUpdateLinks": true
+}

@@ -1,46 +1,48 @@
 ---
-title: Simple Guides for Fuwari
-published: 2024-04-01
-description: "How to use this blog template."
-image: "./cover.jpeg"
-tags: ["Fuwari", "Blogging", "Customization"]
-category: Guides
+title: Fuwari 简单指南 (翻译)
+published: 2026-03-01
+description: Fuwari 简单指南的手动翻译
+image: https://api.yppp.net/api.php
+tags:
+  - Fuwari
+  - Blogging
+  - Customization
+category: 指南
 draft: false
 ---
+> 封面图片来源: [夜轻 Blog](https://blog.yeqing.net/acg-api/)
 
-> Cover image source: [Source](https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/208fc754-890d-4adb-9753-2c963332675d/width=2048/01651-1456859105-(colour_1.5),girl,_Blue,yellow,green,cyan,purple,red,pink,_best,8k,UHD,masterpiece,male%20focus,%201boy,gloves,%20ponytail,%20long%20hair,.jpeg)
+### **以下内容为源项目教程的翻译[Simple Guides for Fuwari - Fuwari](https://fuwari.vercel.app/posts/guide/)**
 
-This blog template is built with [Astro](https://astro.build/). For the things that are not mentioned in this guide, you may find the answers in the [Astro Docs](https://docs.astro.build/).
+此博客模板由 [Astro](https://astro.build/) 构建. 对于本指南中没有提及的事情，您可以在 [Astro Docs](https://docs.astro.build/) 中找到答案
 
-## Front-matter of Posts
+## 文章前置元数据配置
 
 ```yaml
 ---
-title: My First Blog Post
+title: 我的第一篇博客文章
 published: 2023-09-09
-description: This is the first post of my new Astro blog.
-image: ./cover.jpg
-tags: [Foo, Bar]
-category: Front-end
+description: 这是我的全新 Astro 博客的第一篇文章
+image: 封面的图片链接或路径
+tags: [技术, 随笔]
+category: 前端开发
 draft: false
 ---
 ```
 
-| Attribute     | Description                                                                                                                                                                                                 |
-|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `title`       | The title of the post.                                                                                                                                                                                      |
-| `published`   | The date the post was published.                                                                                                                                                                            |
-| `description` | A short description of the post. Displayed on index page.                                                                                                                                                   |
-| `image`       | The cover image path of the post.<br/>1. Start with `http://` or `https://`: Use web image<br/>2. Start with `/`: For image in `public` dir<br/>3. With none of the prefixes: Relative to the markdown file |
-| `tags`        | The tags of the post.                                                                                                                                                                                       |
-| `category`    | The category of the post.                                                                                                                                                                                   |
-| `draft`        | If this post is still a draft, which won't be displayed.                                                                                                                                                    |
+| 属性            | 描述                                                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | 博文标题                                                                                                                       |
+| `published`   | 发布日期                                                                                                                       |
+| `description` | 博文的简短描述，将展示在博客索引页                                                                                                          |
+| `image`       | 博文的封面图路径。 <br>1. 以 `http://` 或 `https://` 开头：使用网络图片 <br>2. 以 `/` 开头：指向 `public` 目录下的图片 <br>3. 无上述前缀：相对于当前 markdown 文件的相对路径 |
+| `tags`        | 博文的标签                                                                                                                      |
+| `category`    | 博文的分类                                                                                                                      |
+| `draft`       | 布尔值(若该博文仍为草稿状态，则不会显示)                                                                                                      |
 
-## Where to Place the Post Files
+## 博文文件的存放位置
 
-
-
-Your post files should be placed in `src/content/posts/` directory. You can also create sub-directories to better organize your posts and assets.
+你的博文文件应存放于 `src/content/posts/` 目录下。你也可以创建子目录，以便更好地组织博文文件及相关资源文件。
 
 ```
 src/content/posts/
@@ -49,3 +51,6 @@ src/content/posts/
     ├── cover.png
     └── index.md
 ```
+
+原文来自[Fuwari - Demo Site](https://fuwari.vercel.app/)
+Github地址[saicaca/fuwari](https://github.com/saicaca/fuwari)
