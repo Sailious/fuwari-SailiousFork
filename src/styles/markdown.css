@@ -20,8 +20,13 @@
     }
 
     a:not(.no-styling) {
-        @apply relative bg-none link font-medium text-[var(--primary)]
+        /* `link` 是 main.css 里 @layer components 的自定义类，在独立 CSS 文件的
+           @apply 中不可见，会报 "The `link` class does not exist"。直接展开等价样式。 */
+        @apply relative bg-none font-medium text-[var(--primary)]
         underline decoration-[var(--link-underline)] decoration-1 decoration-dashed underline-offset-4;
+        border-radius: 0.375rem;
+        padding: 0.25rem;
+        margin: -0.25rem;
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
         display: inline-block;

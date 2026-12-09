@@ -30,3 +30,6 @@ yarn.lock
 .idea
 *.iml
 .vscode/launch.json
+
+# temp build backups (move-aside during rebuild)
+dist.bak-*/

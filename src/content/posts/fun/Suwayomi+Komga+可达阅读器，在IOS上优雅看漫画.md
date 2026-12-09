@@ -90,5 +90,8 @@ networks:
    ![](asset/Suwayomi+Komga+可达阅读器，在IOS上优雅看漫画--9.png)
    我们可以看到Komga库里已经出现了
 
+
+现在问题来了，为什么不用可达阅读器自带的Suwaymi预设呢，很奇怪
+
    
 
