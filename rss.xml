@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title/><description>年年岁岁花相似 岁岁年年人不同</description><link>https://sailious.top/</link><language>zh_CN</language><item><title>Suwayomi+Komga+可达阅读器，在IOS上优雅看漫画</title><link>https://sailious.top/posts/fun/suwayomikomga%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%E5%9C%A8ios%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB/</link><guid isPermaLink="true">https://sailious.top/posts/fun/suwayomikomga%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%E5%9C%A8ios%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB/</guid><description>通过两个开源项目和一个IOS上的买断制应用，合并起来使用实现免费资源和自己的漫画服务器</description><pubDate>Mon, 02 Mar 2026 00:00:00 GMT</pubDate><content:encoded>&lt;h1&gt;前言&lt;/h1&gt;
+&lt;p&gt;自己为了存放在互联网上收集的视频漫画小说等资源故而组建了一台小型NAS，漫画放进去后如何寻找新资源并优雅观看成了我的新问题，经过几天的学习实践后写了这篇博文。&lt;/p&gt;
+&lt;h1&gt;资源下载部分&lt;/h1&gt;
+&lt;p&gt;在这里感谢给我吧友网友b友等赛博菩萨分享的各种整理好的压缩包，这些资源是我小白的启蒙。但是我们也不能光等着别人喂到嘴里吧，所以搜索之后有了一下几个方式&lt;/p&gt;
+&lt;h2&gt;1.&lt;a href=&quot;https://koz.moe/&quot;&gt;Kmoe&lt;/a&gt;下载&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;以前叫 Vol 现在叫 KMoe，是由香港漫画爱好者维护的一个优秀漫画推送网站，提供丰富多样的漫画资源，包括经典、热门、小众以及不可描述的日漫作品。该网站不仅资源丰富，还具有特别的功能 – 可以将漫画直接推送到 Kindle 设备上，方便用户随时随地进行阅读，漫画党强推。虽然网站有 VIP 系统，但即使不充值，用户每天也有一定的免费下载额度，且随着用户等级的提升，下载额度也会相应增加。网站支持 mobi 和 epub 格式的高清漫画下载，并且为少数几个支持 Kindle 内置浏览器访问和下载的漫画网站之一，因此深受漫画爱好者的欢迎。
+&lt;img src=&quot;https://img.sailwertech.top/koz.moe.jpeg&quot; alt=&quot;697&quot; /&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2&gt;2.&lt;a href=&quot;https://github.com/Suwayomi/Suwayomi-Server&quot;&gt;Suwayomi&lt;/a&gt; 寻找资源并下载进&lt;a href=&quot;https://komga.org/&quot;&gt;Komga&lt;/a&gt;资源库&lt;/h2&gt;
+&lt;p&gt;::github{repo=&quot;Suwayomi/Suwayomi-Server&quot;}&lt;/p&gt;
+&lt;p&gt;Suwayomi 是免费开源的跨平台漫画阅读服务器项目，兼容其图源扩展，可部署在 &lt;strong&gt;Windows&lt;/strong&gt;、&lt;strong&gt;macOS&lt;/strong&gt;、&lt;strong&gt;Linux&lt;/strong&gt;、&lt;strong&gt;NAS&lt;/strong&gt; 等设备上。&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;部署Suwayomi（docker-compose）&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre&gt;&lt;code&gt;version: &apos;3.8&apos;
+
+services:
+  suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:preview # 镜像源
+    container_name: suwayomi-server
+    # user: 1000:1000 # 可选：指定运行用户（避免权限问题），1000为普通用户UID/GID
+    environment:
+      - TZ=Asia/Shanghai
+      # 启用Flaresolverr反反爬服务（需下方flaresolverr容器配合）
+      - FLARESOLVERR_ENABLED=true
+      - FLARESOLVERR_URL=http://flaresolverr:8191 # 连接flaresolverr的地址（容器名+端口）
+    volumes:
+      # 数据卷映射：将本地./data目录挂载到容器内数据目录（持久化漫画/配置）
+      - 把这几个汉字换成你的想要放数据的目录:/home/suwayomi/.local/share/Tachidesk
+      - 把这几个汉字换成你komga存放数据的目录:/home/suwayomi/.local/share/Tachidesk/downloads/mangas/Bilimanga.net (ZH)
+    ports:
+      - &quot;4567:4567&quot; # 端口映射：本地4567端口 → 容器4567端口（访问地址：http://本机IP:4567）
+    restart: on-failure:3 # 重启策略：失败时重启，最多重启3次
+    networks:
+      - suwayomi-network # 加入自定义网络，避免端口冲突
+    healthcheck: # 健康检查（可选）
+      test: [&quot;CMD&quot;, &quot;curl&quot;, &quot;-f&quot;, &quot;http://localhost:4567/&quot;]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Flaresolverr 反反爬服务（解决部分漫画源的访问限制）
+  flaresolverr:
+    image: ghcr.io/thephaseless/byparr:latest # flaresolverr优化版镜像
+    container_name: suwayomi-flaresolverr # 容器名称
+    init: true # 使用init进程管理，避免僵尸进程
+    environment:
+      - TZ=Asia/Shanghai # 时区同步为上海
+    restart: unless-stopped # 重启策略：除非手动停止，否则一直运行
+    networks:
+      - suwayomi-network # 加入同网络，与suwayomi互通
+
+# 自定义网络（隔离性更好）
+networks:
+  suwayomi-network:
+    driver: bridge
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;部署完成后在浏览器打开你的  &lt;code&gt;http://NAS的IP:4567&lt;/code&gt; ，依次在左侧栏点击Settings&lt;img src=&quot;asset/Suwayomi+Komga+%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%EF%BC%8C%E5%9C%A8IOS%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB--0.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Appearance&lt;img src=&quot;asset/Suwayomi+Komga+%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%EF%BC%8C%E5%9C%A8IOS%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB--1.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Language并选择中文(HANS)切换为简体中文 &lt;img src=&quot;asset/Suwayomi+Komga+%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%EF%BC%8C%E5%9C%A8IOS%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB--2.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;接下来我们点击左上角的返回，并点开浏览&lt;img src=&quot;asset/Suwayomi+Komga+%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%EF%BC%8C%E5%9C%A8IOS%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB--3.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;拓展库&lt;img src=&quot;asset/Suwayomi+Komga+%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%EF%BC%8C%E5%9C%A8IOS%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB--4.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;依次输入并确定以下地址
+综合(部分插件重复)：&lt;code&gt;https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json&lt;/code&gt;
+&lt;code&gt;https://raw.githubusercontent.com/ThePBone/tachiyomi-extensions-revived/repo/index.min.json&lt;/code&gt;
+拷贝漫画：&lt;code&gt;https://raw.githubusercontent.com/LittleSurvival/copymanga-copy20/main/index.min.json&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;此时，我们已经可以看见插件库里有许多插件，选择并下载你喜欢的插件
+&lt;img src=&quot;asset/Suwayomi+Komga+%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%EF%BC%8C%E5%9C%A8IOS%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB--8.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;进行下载漫画
+以博主视角为例
+&lt;img src=&quot;asset/Suwayomi+Komga+%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%EF%BC%8C%E5%9C%A8IOS%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB-.png&quot; alt=&quot;&quot; /&gt;
+下载完成之后我们打开Komga并对库进行扫描
+&lt;img src=&quot;asset/Suwayomi+Komga+%E5%8F%AF%E8%BE%BE%E9%98%85%E8%AF%BB%E5%99%A8%EF%BC%8C%E5%9C%A8IOS%E4%B8%8A%E4%BC%98%E9%9B%85%E7%9C%8B%E6%BC%AB%E7%94%BB--9.png&quot; alt=&quot;&quot; /&gt;
+我们可以看到Komga库里已经出现了&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;现在问题来了，为什么不用可达阅读器自带的Suwaymi预设呢，很奇怪&lt;/p&gt;
+</content:encoded></item><item><title>Fuwari 简单指南 (翻译)</title><link>https://sailious.top/posts/guide/</link><guid isPermaLink="true">https://sailious.top/posts/guide/</guid><description>Fuwari 简单指南的手动翻译</description><pubDate>Sun, 01 Mar 2026 00:00:00 GMT</pubDate><content:encoded>&lt;blockquote&gt;
+&lt;p&gt;封面图片来源: &lt;a href=&quot;https://blog.yeqing.net/acg-api/&quot;&gt;夜轻 Blog&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3&gt;&lt;strong&gt;以下内容为源项目教程的翻译&lt;a href=&quot;https://fuwari.vercel.app/posts/guide/&quot;&gt;Simple Guides for Fuwari - Fuwari&lt;/a&gt;&lt;/strong&gt;&lt;/h3&gt;
+&lt;p&gt;此博客模板由 &lt;a href=&quot;https://astro.build/&quot;&gt;Astro&lt;/a&gt; 构建. 对于本指南中没有提及的事情，您可以在 &lt;a href=&quot;https://docs.astro.build/&quot;&gt;Astro Docs&lt;/a&gt; 中找到答案&lt;/p&gt;
+&lt;h2&gt;文章前置元数据配置&lt;/h2&gt;
+&lt;pre&gt;&lt;code&gt;---
+title: 我的第一篇博客文章
+published: 2023-09-09
+description: 这是我的全新 Astro 博客的第一篇文章
+image: 封面的图片链接或路径
+tags: [技术, 随笔]
+category: 前端开发
+draft: false
+---
+&lt;/code&gt;&lt;/pre&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;属性&lt;/th&gt;
+&lt;th&gt;描述&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;title&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;博文标题&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;published&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;发布日期&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;description&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;博文的简短描述，将展示在博客索引页&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;image&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;博文的封面图路径。 &amp;lt;br&amp;gt;1. 以 &lt;code&gt;http://&lt;/code&gt; 或 &lt;code&gt;https://&lt;/code&gt; 开头：使用网络图片 &amp;lt;br&amp;gt;2. 以 &lt;code&gt;/&lt;/code&gt; 开头：指向 &lt;code&gt;public&lt;/code&gt; 目录下的图片 &amp;lt;br&amp;gt;3. 无上述前缀：相对于当前 markdown 文件的相对路径&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;tags&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;博文的标签&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;category&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;博文的分类&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;draft&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;布尔值(若该博文仍为草稿状态，则不会显示)&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2&gt;博文文件的存放位置&lt;/h2&gt;
+&lt;p&gt;你的博文文件应存放于 &lt;code&gt;src/content/posts/&lt;/code&gt; 目录下。你也可以创建子目录，以便更好地组织博文文件及相关资源文件。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;src/content/posts/
+├── post-1.md
+└── post-2/
+    ├── cover.png
+    └── index.md
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;原文来自&lt;a href=&quot;https://fuwari.vercel.app/&quot;&gt;Fuwari - Demo Site&lt;/a&gt;
+Github地址&lt;a href=&quot;https://github.com/saicaca/fuwari&quot;&gt;saicaca/fuwari&lt;/a&gt;&lt;/p&gt;
+</content:encoded></item></channel></rss>
